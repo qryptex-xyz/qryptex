@@ -13,7 +13,7 @@ This repository, https://github.com/qryptex-xyz/qryptex, holds the code behind h
 - **What the site runs today.** Key generation in the browser (ML-KEM-768 + X25519), passphrase-locked key storage with backup export and import, publishing, rotating and retiring a key, sealed one-to-one text notes, an inbox that opens notes in the browser, on-chain receipts (`ack`), blocking a sender, and three pages that need no wallet: `/lookup`, `/message/[id]` and `/encrypt`.
 - **Where the cryptography runs.** In the visitor's browser only. The site's server relays chain reads; it never receives a private key, a passphrase or the text of a note. The contracts check sizes, key versions and block lists; they never decrypt anything.
 - **What is public.** Sender, receiver, time, block, key version, size (text padded to 64-byte steps) and a digest of every note. The text is not. The site says this directly above the send button.
-- **Contracts.** `QryptexKeys` and `QryptexInbox` are written and tested (unit, fuzz, invariant and fork tests) but **not deployed yet**. Until they are, the app pages show "not deployed yet" and disable the actions that need them; `/encrypt` works fully.
+- **Contracts.** `QryptexKeys` and `QryptexInbox` are deployed on Robinhood Chain (8 Dec 2026, blocks 133,201,939 and 133,202,014), source verified on Blockscout and Sourcify, and `verify-deployment` prints MATCH for both against this repository's build. They are tested with unit, fuzz, invariant and fork tests.
 - **Planned, not built.** Attachments and replies (Stage 2); notes to many receivers and a key directory (Stage 3). Nothing in this repository claims that a note can never be read by anyone in the future, and nothing promises any value for $QRTX.
 
 ## Layout
@@ -53,7 +53,7 @@ The fork tests need a Robinhood Chain RPC: `forge test --fork-url https://rpc.ma
 - `npm run typecheck`: exit 0.
 - `npm test`: 31 pass, 0 fail (ML-KEM-768 against NIST ACVP vectors, hybrid seal and open including a wrong ML-KEM secret and a wrong X25519 secret each failing, key store and backup import, reason-bit parity with the contracts, verify-deployment rules).
 - `forge test`: 34 passed (QryptexKeys 14, QryptexInbox 13, invariants 4, fork suite 3). Without `--fork-url` the three fork tests log "skipped" and return, so they prove nothing about Robinhood Chain on their own.
-- Not run for this release: the fork suite against a Robinhood Chain RPC, and anything on Robinhood Chain mainnet itself, because the contracts are not deployed yet.
+- Not run for this release: the fork suite against a Robinhood Chain RPC. On Robinhood Chain mainnet (8 Dec 2026), `verify-deployment` against the deployed addresses printed MATCH for both contracts.
 
 ## Look at the site
 
@@ -63,15 +63,15 @@ The site code lands in a later release of this repository. Until then the runnin
 
 | Contract | Address | Explorer |
 |---|---|---|
-| `QryptexKeys` | not deployed yet | — |
-| `QryptexInbox` | not deployed yet | — |
+| `QryptexKeys` | `0x70dd7ac415ecee6fa40ffff98814bc0fe94eff08` | [Blockscout](https://robinhoodchain.blockscout.com/address/0x70dd7ac415ecee6fa40ffff98814bc0fe94eff08?tab=contract) |
+| `QryptexInbox` | `0xabea521455264b1a70a0553a90049e6cfc4aa85c` | [Blockscout](https://robinhoodchain.blockscout.com/address/0xabea521455264b1a70a0553a90049e6cfc4aa85c?tab=contract) |
 
 `QryptexKeys` stores one 1,216-byte public key bundle per wallet and version (ML-KEM-768 encapsulation key followed by an X25519 key), each written once as contract bytecode so a lookup is a single call. It repeats the FIPS 203 modulus check on the ML-KEM key and refuses an all-zero X25519 key. Rotation adds a version; older versions stay readable so older notes still open. `QryptexInbox` takes the `QryptexKeys` address in its constructor; `send` checks the receiver's current key version, sizes and block list, stores sender, receiver, time, size, version and a keccak256 digest, and emits the two ciphertext parts in a `NoteSent` log. `ack` lets only the receiver confirm a note once. Every write has a `check…` view that returns the same reason bits it would revert with. Neither contract has an owner, an admin, an upgrade path or a fee, and neither accepts ETH.
 
 ## Verify a deployment
 
 ```
-npm run verify-deployment -- --keys <address> --keys-tx <tx> --inbox <address> --inbox-tx <tx>
+npm run verify-deployment -- --keys 0x70dd7ac415ecee6fa40ffff98814bc0fe94eff08 --keys-tx 0x7f4ece521e4620e7a32090ead60364ccc9492547fb89868213d503ca9cbec7f6 --inbox 0xabea521455264b1a70a0553a90049e6cfc4aa85c --inbox-tx 0x84dd814c1da0941f93d657af44b8a5ed88ae1b1f523d529073552cb489628da8
 ```
 
 The script compares the bytecode on Robinhood Chain with the build in this repository (filling `QryptexInbox`'s immutable with the `QryptexKeys` address), checks both creation transactions and calls a few views, then prints MATCH or the first difference. `VERIFY_RPC_URL` overrides the RPC.
