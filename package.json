@@ -1,0 +1,24 @@
+{
+  "name": "qryptex",
+  "license": "MIT",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/lib/crypto/*.test.ts src/lib/qx/*.test.ts scripts/*.test.mjs",
+    "contracts:artifacts": "node scripts/contracts-artifacts.mjs",
+    "verify-deployment": "node scripts/verify-deployment.mjs"
+  },
+  "dependencies": {
+    "@noble/curves": "2.5.0",
+    "@noble/hashes": "2.5.0",
+    "@noble/post-quantum": "0.7.1",
+    "viem": "2.57.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "fake-indexeddb": "^6.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5"
+  }
+}
