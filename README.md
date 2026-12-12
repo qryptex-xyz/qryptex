@@ -96,7 +96,7 @@ The site offers to add it when you connect.
 
 ## Token
 
-$QRTX is the Qryptex token on Robinhood Chain. Contract address: announced on https://qryptex.xyz at launch. It has no promised value. Token features are a concept: once attachments and notes to many receivers exist, those heavier actions could be paid in $QRTX; one-to-one text notes stay free apart from gas.
+$QRTX is the Qryptex token on Robinhood Chain. Contract address on Robinhood Chain: `0x13f3518d2ebf8438d82ce6de3ad9cdb892bc05f2` (the only one; check it on https://qryptex.xyz/token). It has no promised value. Token features are a concept: once attachments and notes to many receivers exist, those heavier actions could be paid in $QRTX; one-to-one text notes stay free apart from gas.
 
 ## Deploy your own
 
